@@ -1,0 +1,173 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        THE PLUGIN LIST IS FROZEN (PLAN-I §6.3). The integration sandbox's compiled interceptors
+        hard-code each plugin's class and methods; adding, moving or removing a plugin, or a
+        before/after/around method on one, needs the sandbox deleted before the next run.
+    -->
+
+    <preference for="MageOS\Redirect\Api\Data\RedirectInterface" type="MageOS\Redirect\Model\Redirect"/>
+    <preference for="MageOS\Redirect\Api\Data\RedirectSearchResultsInterface"
+                type="MageOS\Redirect\Model\RedirectSearchResults"/>
+    <preference for="MageOS\Redirect\Api\RedirectRepositoryInterface"
+                type="MageOS\Redirect\Model\RedirectRepository"/>
+    <preference for="MageOS\Redirect\Api\RedirectMatcherInterface" type="MageOS\Redirect\Model\Matcher"/>
+    <preference for="MageOS\Redirect\Api\Data\MatchResultInterface" type="MageOS\Redirect\Model\MatchResult"/>
+    <preference for="MageOS\Redirect\Api\HitRecorderInterface" type="MageOS\Redirect\Model\Hit\Recorder"/>
+
+    <!--
+        redirect:test. Global, because bin/magento builds every command at start-up, before any area
+        and even before installation; the proxies keep that construction free of store and matcher
+        work, and the command's configure() uses no injected service.
+    -->
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mageos_redirect_test" xsi:type="object">MageOS\Redirect\Console\Command\TestCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="MageOS\Redirect\Console\Command\TestCommand">
+        <arguments>
+            <argument name="inspector" xsi:type="object">MageOS\Redirect\Ui\TestUrl\Inspector\Proxy</argument>
+            <argument name="storeManager" xsi:type="object">Magento\Store\Model\StoreManagerInterface\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!--
+        getList()'s store_id filter, wired as core's CMS page repository wires its store filter
+        (PLAN-I §6.7, F7). It matches the store view IDs asked for exactly: a rule for all store
+        views (0) is found by filtering on 0, not on a store view's own ID. Like core's CMS filter,
+        a custom filter is applied on its own, so store_id inside an OR filter group is ANDed with
+        the group (Mark, 2026-11-07: wired as core does it).
+    -->
+    <!--
+        The settings page's selects: the valid options behind an empty first option, so a stored value the
+        select has no option for shows as empty instead of as the first option. Each setting's backend
+        model refuses an empty save; the real sources stay the list of what is valid.
+    -->
+    <virtualType name="MageOS\Redirect\Model\Config\Source\YesNoSelect"
+                 type="MageOS\Redirect\Model\Config\Source\WithEmptyOption">
+        <arguments>
+            <argument name="source" xsi:type="object">Magento\Config\Model\Config\Source\Yesno</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\Redirect\Model\Config\Source\AutomaticRedirectTypeSelect"
+                 type="MageOS\Redirect\Model\Config\Source\WithEmptyOption">
+        <arguments>
+            <argument name="source" xsi:type="object">MageOS\Redirect\Model\Config\Source\AutomaticRedirectType</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\Redirect\Model\Config\Source\FallbackSelect"
+                 type="MageOS\Redirect\Model\Config\Source\WithEmptyOption">
+        <arguments>
+            <argument name="source" xsi:type="object">MageOS\Redirect\Model\Config\Source\Fallback</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\Redirect\Model\Api\SearchCriteria\CollectionProcessor\RedirectFilterProcessor"
+                 type="Magento\Framework\Api\SearchCriteria\CollectionProcessor\FilterProcessor">
+        <arguments>
+            <argument name="customFilters" xsi:type="array">
+                <item name="store_id" xsi:type="object">MageOS\Redirect\Model\Api\SearchCriteria\CollectionProcessor\FilterProcessor\RedirectStoreFilter</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="MageOS\Redirect\Model\Api\SearchCriteria\RedirectCollectionProcessor"
+                 type="Magento\Framework\Api\SearchCriteria\CollectionProcessor">
+        <arguments>
+            <argument name="processors" xsi:type="array">
+                <item name="filters" xsi:type="object">MageOS\Redirect\Model\Api\SearchCriteria\CollectionProcessor\RedirectFilterProcessor</item>
+                <item name="sorting" xsi:type="object">Magento\Framework\Api\SearchCriteria\CollectionProcessor\SortingProcessor</item>
+                <item name="pagination" xsi:type="object">Magento\Framework\Api\SearchCriteria\CollectionProcessor\PaginationProcessor</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="MageOS\Redirect\Model\RedirectRepository">
+        <arguments>
+            <argument name="collectionProcessor" xsi:type="object">MageOS\Redirect\Model\Api\SearchCriteria\RedirectCollectionProcessor</argument>
+        </arguments>
+    </type>
+
+    <!--
+        Not-found-only rules: a 404 is decided by a controller forwarding to noroute, which ends in
+        DefaultRouter running these handlers in ascending sortOrder until one claims the request.
+        Ours (50) runs after the admin handler (10, admin paths only) and before core's default
+        (100), which serves the CMS 404 page.
+
+        GLOBAL, not etc/frontend/di.xml: core declares handlerClassesList here, and an area's
+        argument replaces the global one whole (ObjectManager\Config\Config::_mergeConfiguration,
+        array_replace by argument name). Declared in the frontend area, this list held only our
+        handler, core's default was gone, and every storefront 404 looped to "Front controller
+        reached 100 router match iterations" (PLAN-I §5.3). The handler acts on frontend requests
+        only.
+    -->
+    <type name="Magento\Framework\App\Router\NoRouteHandlerList">
+        <arguments>
+            <argument name="handlerClassesList" xsi:type="array">
+                <item name="mageos_redirect" xsi:type="array">
+                    <item name="class" xsi:type="string">MageOS\Redirect\Router\NoRouteHandler</item>
+                    <item name="sortOrder" xsi:type="string">50</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!--
+        The redirect grid's data source. A collection of its own (extending the rule collection)
+        rather than core's generic SearchResult virtualType, so each row carries its store views and
+        hit totals and the Expired filter works, as core's CMS page grid does with Page\Grid\Collection.
+
+        GLOBAL, not etc/adminhtml/di.xml, for the same reason as the not-found handler above: core
+        and every other module declare `collections` here, and an area's argument replaces the
+        global one whole. Declared in the admin area, this list held only our grid, and every other
+        UI grid in the admin (CMS pages and blocks, customers, orders, MageOS_Faq...) lost its
+        collection (PLAN-I Phase 5, found by MageOS_Faq's suite). AdminGridWiringTest guards it.
+    -->
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="mageos_redirect_listing_data_source" xsi:type="string">MageOS\Redirect\Ui\DataProvider\Redirect\ListingCollection</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!--
+        Automatic redirects for removed product URLs (phase 3). Each pair reads a product's URL
+        rewrites before core deletes them (before) and creates the rules after the change is
+        written (after). Global: the website and attribute updates also run in queue consumers.
+    -->
+    <type name="Magento\Catalog\Model\ResourceModel\Product">
+        <!-- Deletion: core removes every product rewrite on catalog_product_delete_before. -->
+        <plugin name="mageos_redirect_capture_deleted_product_urls"
+                type="MageOS\Redirect\Plugin\Automatic\ProductResourcePlugin"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product\Action">
+        <!--
+            Mass "Update attributes" (visibility → Not Visible Individually) and website removal:
+            core deletes the rewrites inside updateAttributes() and in an after plugin on
+            updateWebsites().
+        -->
+        <plugin name="mageos_redirect_capture_mass_update_urls"
+                type="MageOS\Redirect\Plugin\Automatic\ProductActionPlugin"/>
+    </type>
+
+    <!--
+        MageOS_Seo integration (PLAN-I §6.10). UrlRewriteFetcher is not part of Seo's API;
+        Test/Unit/Plugin/Seo/UrlRewriteFetcherContractTest fails if its public methods change.
+    -->
+    <type name="MageOS\Seo\Model\Hreflang\UrlRewriteFetcher">
+        <plugin name="mageos_redirect_drop_redirected_alternates"
+                type="MageOS\Redirect\Plugin\Seo\UrlRewriteFetcherPlugin"/>
+    </type>
+    <type name="MageOS\Seo\Model\Sitemap\Generator">
+        <arguments>
+            <argument name="enrichers" xsi:type="array">
+                <item name="mageos_redirect" xsi:type="object">MageOS\Redirect\Model\Seo\Sitemap\Enricher</item>
+            </argument>
+            <argument name="filters" xsi:type="array">
+                <item name="mageos_redirect" xsi:type="object">MageOS\Redirect\Model\Seo\Sitemap\Filter</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

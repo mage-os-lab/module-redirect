@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <!--
+            Hourly: deactivates rules whose expiry time has passed. Matching never reads the expiry
+            time (so the rule cache doesn't depend on the clock), which means a rule can serve for up
+            to an hour past it.
+        -->
+        <job name="mageos_redirect_expire_rules" instance="MageOS\Redirect\Cron\ExpireRules" method="execute">
+            <schedule>17 * * * *</schedule>
+        </job>
+    </group>
+</config>

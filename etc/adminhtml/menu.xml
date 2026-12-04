@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <!-- Marketing → SEO: after Organization (10) and FAQ Manager (15), before Configuration (20). -->
+        <add id="MageOS_Redirect::redirect" title="Redirects" translate="title" module="MageOS_Redirect"
+             sortOrder="17" parent="MageOS_Seo::seo" action="mageos_redirect/redirect/index"
+             resource="MageOS_Redirect::redirect"/>
+    </menu>
+</config>

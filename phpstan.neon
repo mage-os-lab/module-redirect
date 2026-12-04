@@ -1,0 +1,22 @@
+includes:
+    - vendor/bitexpert/phpstan-magento/extension.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+parameters:
+    level: 8
+    excludePaths:
+        - Test/Integration
+    paths:
+        - Api
+        - Block
+        - Console
+        - Controller
+        - Cron
+        - Model
+        - Observer
+        - Plugin
+        - Router
+        - Test
+        - Ui
+    treatPhpDocTypesAsCertain: false
+    parallel:
+        maximumNumberOfProcesses: 1

@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        Always-apply rules: a router ahead of urlrewrite (20), so a rule over a live product or CMS
+        URL wins. 18 is the free slot nearest urlrewrite (PLAN-I F1): the routers that serve
+        documents directly at 9 (Mollie's Apple Pay file), 10 (robots.txt, security.txt) and
+        15 (llms.txt) answer before any rule; MageOS_Agentic's .well-known router (19) after.
+
+        Core declares routerList in the frontend area, so this item merges with core's. (The
+        not-found handler is in etc/di.xml for the opposite reason.)
+    -->
+    <type name="Magento\Framework\App\RouterList">
+        <arguments>
+            <argument name="routerList" xsi:type="array">
+                <item name="mageos_redirect" xsi:type="array">
+                    <item name="class" xsi:type="string">MageOS\Redirect\Controller\Router</item>
+                    <item name="disable" xsi:type="boolean">false</item>
+                    <item name="sortOrder" xsi:type="string">18</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

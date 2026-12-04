@@ -1,0 +1,74 @@
+{
+    "name": "mage-os/module-redirect",
+    "description": "Redirect manager: exact and wildcard rules, rules that apply only on a 404, automatic redirects for removed products, expiry and hit counts, a REST API and CSV import/export; keeps redirected URLs out of MageOS_Seo's sitemap and hreflang",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "minimum-stability": "stable",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "mage-os/module-seo": "^2.0",
+        "magento/framework": "^103.0.7",
+        "magento/module-backend": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-url-rewrite": "*",
+        "magento/module-cms": "*",
+        "magento/module-config": "*",
+        "magento/module-eav": "*",
+        "magento/module-import-export": "*",
+        "magento/module-store": "*",
+        "magento/module-ui": "*",
+        "magento/module-url-rewrite": "*"
+    },
+    "suggest": {
+        "magento/module-webapi-async": "Creates many rules in one request through /async/bulk/V1/mageos-redirect/redirects. Everything else in this module works without it."
+    },
+    "require-dev": {
+        "bitexpert/phpstan-magento": "^0.42",
+        "friendsofphp/php-cs-fixer": "^3.50",
+        "infection/infection": "^0.29",
+        "magento/magento-coding-standard": "^40",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^10.5"
+    },
+    "authors": [
+        {
+            "name": "Mark Rees",
+            "email": "mark@rees.solutions",
+            "homepage": "http://rees.solutions",
+            "role": "Developer"
+        }
+    ],
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageOS\\Redirect\\": ""
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "infection/extension-installer": true,
+            "magento/composer-dependency-version-audit-plugin": true,
+            "magento/magento-composer-installer": false
+        }
+    },
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://mirror.mage-os.org/"
+        }
+    ],
+    "scripts": {
+        "test:unit":      "phpunit -c phpunit.xml.dist --testsuite unit",
+        "test:phpstan":   "phpstan analyse --memory-limit=1G",
+        "test:cs-fixer":  "php-cs-fixer fix --dry-run --diff --allow-risky=yes",
+        "test:phpcs":     "phpcs --standard=phpcs.xml.dist",
+        "test:infection": "infection --threads=4",
+        "test":           ["@test:unit", "@test:phpstan", "@test:cs-fixer", "@test:phpcs"]
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+    The "Redirect Rules" export entity (PLAN-I section 6.9): the same entity code, label and columns as
+    the import (etc/import.xml). Not an EAV entity; entityAttributeFilterType is required by the schema
+    and names the filter set for core's export form (Model/Export/FilterAttributes).
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_ImportExport:etc/export.xsd">
+    <entity name="mageos_redirect"
+            label="Redirect Rules"
+            model="MageOS\Redirect\Model\Export\Redirect"
+            entityAttributeFilterType="mageos_redirect"/>
+</config>

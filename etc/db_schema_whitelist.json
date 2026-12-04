@@ -1,0 +1,58 @@
+{
+    "mageos_redirect": {
+        "column": {
+            "redirect_id": true,
+            "request_path": true,
+            "is_wildcard": true,
+            "literal_prefix": true,
+            "target_type": true,
+            "target_path": true,
+            "target_entity_id": true,
+            "redirect_type": true,
+            "not_found_only": true,
+            "is_active": true,
+            "expires_at": true,
+            "source": true,
+            "comment": true,
+            "created_at": true,
+            "updated_at": true,
+            "sort_order": true
+        },
+        "index": {
+            "MAGEOS_REDIRECT_REQUEST_PATH": true,
+            "MAGEOS_REDIRECT_IS_WILDCARD_IS_ACTIVE_NOT_FOUND_ONLY": true,
+            "MAGEOS_REDIRECT_IS_ACTIVE_EXPIRES_AT": true,
+            "MAGEOS_REDIRECT_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "mageos_redirect_store": {
+        "column": {
+            "redirect_id": true,
+            "store_id": true
+        },
+        "index": {
+            "MAGEOS_REDIRECT_STORE_STORE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MAGEOS_REDIRECT_STORE_REDIRECT_ID_MAGEOS_REDIRECT_REDIRECT_ID": true,
+            "MAGEOS_REDIRECT_STORE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "mageos_redirect_hit": {
+        "column": {
+            "redirect_id": true,
+            "store_id": true,
+            "hits": true,
+            "last_hit_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MAGEOS_REDIRECT_HIT_REDIRECT_ID_MAGEOS_REDIRECT_REDIRECT_ID": true,
+            "MAGEOS_REDIRECT_HIT_STORE_ID_STORE_STORE_ID": true
+        }
+    }
+}

@@ -1,0 +1,66 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    // Mutation testing covers the source whose logic unit tests can verify. Resource models are
+    // covered by Test/Integration against a real database: their queries are invisible to a
+    // doubled connection, so their mutants are unkillable in unit tests by design (as in
+    // MageOS_Seo and MageOS_Faq). Any further exclude needs its reason written here.
+    //
+    // Cache/TagCleaner.php purges through the generated CacheContextFactory, and
+    // Cache/RewriteEntities.php reads URL rewrites through the generated
+    // UrlRewriteCollectionFactory, so their tests carry the magento-generated group. Each is kept to
+    // that one job so PagePurger, which decides what is purged, stays in this run.
+    // Test/Integration/Model/Cache/PagePurgeTest covers both against real URL rewrites and the real
+    // page cache.
+    //
+    // RedirectRepository is excluded for the reason MageOS_Faq excludes FaqRepository: its unit test
+    // doubles the generated model, collection and search-results factories, so it runs in the unit
+    // job (magento-generated), not here; its round trips are covered by Test/Integration/Model.
+    //
+    // Ui/DataProvider holds the admin grid's collection, which is all query (the ResourceModel
+    // case), and the form's data provider, whose test doubles the generated rule CollectionFactory;
+    // Test/Integration/Ui covers the grid against a real database.
+    //
+    // Import/StoredRules.php and Export/RuleCollection.php read rules through the generated rule
+    // CollectionFactory; Export/FilterAttributes.php builds core's export filter through the
+    // generated Eav AttributeFactory and Data\CollectionFactory; Export/Redirect.php extends core's
+    // Export\AbstractEntity, whose constructor takes the generated
+    // CollectionByPagesIteratorFactory. Their tests carry the magento-generated group;
+    // Test/Integration/Model/Import and Model/Export run the real import and export.
+    //
+    // Adminhtml/Redirect/Save.php builds rules through the generated RedirectInterfaceFactory, and
+    // the mass actions (AbstractMassAction, MassDelete, MassStatus) select rules through the
+    // generated rule CollectionFactory, so their tests carry the magento-generated group. The other
+    // admin controllers' tests double only real classes and stay in this run. The acceptance tests
+    // (Test/Integration/Acceptance/Ac15*) exercise all of them through real admin requests.
+    "source": {
+        "directories": ["Model", "Controller", "Router", "Plugin", "Observer", "Cron", "Block", "Console", "Ui"],
+        "excludes": [
+            "ResourceModel",
+            "Cache/TagCleaner.php",
+            "Cache/RewriteEntities.php",
+            "RedirectRepository.php",
+            "DataProvider",
+            "Import/StoredRules.php",
+            "Export/RuleCollection.php",
+            "Export/FilterAttributes.php",
+            "Export/Redirect.php",
+            "Adminhtml/Redirect/Save.php",
+            "Adminhtml/Redirect/AbstractMassAction.php",
+            "Adminhtml/Redirect/MassDelete.php",
+            "Adminhtml/Redirect/MassStatus.php"
+        ]
+    },
+    "mutators": { "@default": true },
+    "phpUnit": { "configDir": "." },
+    // Infection runs PHPUnit from the module directory, where Magento's code generator has never
+    // run, so a test that doubles a generated class (a factory, a proxy) cannot be built there.
+    // Those tests are tagged magento-generated and run in the unit job, inside an installation.
+    "testFrameworkOptions": "--exclude-group=magento-generated",
+    // PLAN-I D7: fixed before anything was measured; never lowered to pass.
+    "minMsi": 70,
+    "minCoveredMsi": 85,
+    "logs": {
+        "text": "infection.log",
+        "github": true
+    }
+}

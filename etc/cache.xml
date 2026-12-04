@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Cache/etc/cache.xsd">
+    <type name="mageos_redirect" translate="label,description"
+          instance="MageOS\Redirect\Model\Cache\Type\RedirectRules">
+        <label>Redirect Rules</label>
+        <description>Wildcard redirect patterns and rule counts per store. Disabled, every storefront request reads the redirect rules from the database.</description>
+    </type>
+</config>

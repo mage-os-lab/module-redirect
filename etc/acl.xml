@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <!--
+                    Where its menu item is, Marketing → SEO, beside MageOS_Seo's Organization
+                    Settings and MageOS_Faq's FAQ Manager. Viewing, saving and deleting are separate
+                    grants, for the admin and for REST integrations alike.
+                -->
+                <resource id="Magento_Backend::marketing">
+                    <resource id="MageOS_Seo::seo">
+                        <resource id="MageOS_Redirect::redirect" title="Redirects" translate="title" sortOrder="17">
+                            <resource id="MageOS_Redirect::redirect_save" title="Save Redirects"
+                                      translate="title" sortOrder="10"/>
+                            <resource id="MageOS_Redirect::redirect_delete" title="Delete Redirects"
+                                      translate="title" sortOrder="20"/>
+                        </resource>
+                    </resource>
+                </resource>
+                <!--
+                    With every other configuration section's, under Stores → Settings → Configuration,
+                    after MageOS_Seo (200), MageOS_Aeo (210) and MageOS_Agentic (220).
+                -->
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="MageOS_Redirect::config" title="Redirects Configuration"
+                                      translate="title" sortOrder="230"/>
+                        </resource>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

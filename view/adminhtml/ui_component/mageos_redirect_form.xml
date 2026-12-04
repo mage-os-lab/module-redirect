@@ -1,0 +1,461 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">mageos_redirect_form.mageos_redirect_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Redirect</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+
+    <settings>
+        <buttons>
+            <button name="back" class="MageOS\Redirect\Block\Adminhtml\Redirect\Edit\BackButton"/>
+            <button name="delete" class="MageOS\Redirect\Block\Adminhtml\Redirect\Edit\DeleteButton"/>
+            <button name="continue" class="MageOS\Redirect\Block\Adminhtml\Redirect\Edit\SaveAndContinueButton"/>
+            <button name="save" class="MageOS\Redirect\Block\Adminhtml\Redirect\Edit\SaveButton"/>
+        </buttons>
+        <namespace>mageos_redirect_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>mageos_redirect_form.mageos_redirect_form_data_source</dep>
+        </deps>
+    </settings>
+
+    <dataSource name="mageos_redirect_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="mageos_redirect/redirect/save"/>
+        </settings>
+        <!--
+            The controllers declare their own resources, but a UI component's data is also reachable
+            through the generic mui/index/render endpoint, which checks this one.
+        -->
+        <aclResource>MageOS_Redirect::redirect</aclResource>
+        <dataProvider class="MageOS\Redirect\Ui\DataProvider\Redirect\FormDataProvider"
+                      name="mageos_redirect_form_data_source">
+            <settings>
+                <requestFieldName>redirect_id</requestFieldName>
+                <primaryFieldName>redirect_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <fieldset name="main">
+        <settings>
+            <label translate="true">Redirect</label>
+        </settings>
+
+        <field name="redirect_id" formElement="hidden">
+            <settings>
+                <dataType>text</dataType>
+            </settings>
+        </field>
+
+        <field name="request_path" sortOrder="10" formElement="input">
+            <settings>
+                <label translate="true">Request Path</label>
+                <dataType>text</dataType>
+                <notice translate="true">The address to redirect, without the store's web address and without a leading slash, for example old-page.html. Use * to match any text (old-category/* matches everything below it); each * can be used in the target as $1, $2 and so on. Add ?name=value to match only requests with that query string.</notice>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+
+        <field name="target_type" sortOrder="20" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="string">url</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Redirect To</label>
+                <dataType>text</dataType>
+                <!-- Show the one target field that matches; hidden fields are not validated. -->
+                <switcherConfig>
+                    <enabled>true</enabled>
+                    <rules>
+                        <rule name="0">
+                            <value>url</value>
+                            <actions>
+                                <action name="0">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_path</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="1">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_product_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_category_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="3">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_cms_page_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="1">
+                            <value>product</value>
+                            <actions>
+                                <action name="0">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_path</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_product_id</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="2">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_category_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="3">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_cms_page_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="2">
+                            <value>category</value>
+                            <actions>
+                                <action name="0">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_path</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_product_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_category_id</target>
+                                    <callback>show</callback>
+                                </action>
+                                <action name="3">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_cms_page_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                        <rule name="3">
+                            <value>cms_page</value>
+                            <actions>
+                                <action name="0">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_path</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_product_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_category_id</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="3">
+                                    <target>mageos_redirect_form.mageos_redirect_form.main.target_cms_page_id</target>
+                                    <callback>show</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                    </rules>
+                </switcherConfig>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="MageOS\Redirect\Model\Config\Source\TargetType"/>
+                        <!--
+                            The empty first option, on every rule. A new rule opens on the field's default
+                            (URL or path); a rule whose stored type is not offered opens with the empty option
+                            selected (a select shows nothing for a value it has no option for), the required
+                            rule stops the save in the browser, and Save refuses it for a post that skips it.
+                        -->
+                        <caption translate="true">Choose a target type</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+
+        <field name="target_path" sortOrder="30" formElement="input">
+            <settings>
+                <label translate="true">Target URL or Path</label>
+                <dataType>text</dataType>
+                <notice translate="true">A path on the store (new-page.html) or a full address (https://www.example.com/new-page). Use $1, $2 and so on for what the * in the request path matched. Not needed for "410 Gone".</notice>
+            </settings>
+        </field>
+
+        <field name="target_product_id" sortOrder="31" formElement="input">
+            <settings>
+                <label translate="true">Product ID</label>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <notice translate="true">The ID column of Catalog → Products. The visitor is sent to the product's page in the store they are in; a product that is disabled or missing there is skipped.</notice>
+                <validation>
+                    <rule name="validate-digits" xsi:type="boolean">true</rule>
+                    <rule name="validate-greater-than-zero" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+
+        <field name="target_category_id" sortOrder="32" formElement="select"
+               component="Magento_Ui/js/form/element/ui-select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="filterOptions" xsi:type="boolean">true</item>
+                    <item name="levelsVisibility" xsi:type="number">1</item>
+                    <item name="multiple" xsi:type="boolean">false</item>
+                    <item name="showCheckbox" xsi:type="boolean">false</item>
+                    <item name="disableLabel" xsi:type="boolean">true</item>
+                    <item name="elementTmpl" xsi:type="string">ui/grid/filters/elements/ui-select</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Category</label>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <notice translate="true">The visitor is sent to the category's page in the store they are in; a category that is disabled or missing there is skipped.</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Magento\Catalog\Ui\Component\Product\Form\Categories\Options"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+
+        <field name="target_cms_page_id" sortOrder="33" formElement="select">
+            <settings>
+                <label translate="true">CMS Page</label>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <notice translate="true">The visitor is sent to the page in the store they are in; a page that is disabled or not available there is skipped.</notice>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="MageOS\Redirect\Model\Config\Source\CmsPage"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+
+        <field name="redirect_type" sortOrder="40" formElement="select">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">301</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Redirect Type</label>
+                <dataType>text</dataType>
+                <notice translate="true">301 tells search engines the move is permanent and passes on the old address's ranking; use 302 or 307 for a temporary one. 410 Gone shows the not-found page and tells search engines the page has been removed on purpose.</notice>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="MageOS\Redirect\Model\Config\Source\RedirectType"/>
+                        <!--
+                            The empty first option, on every rule. A new rule opens on the field's default
+                            (301, set in this field's config above). A rule whose stored type is not offered
+                            (a 303 written into the database by hand) opens with the empty option selected,
+                            because the select shows nothing for a value it has no option for; the required
+                            rule then stops an unchanged save in the browser. Save::assertTypeChosen() refuses
+                            the same save for a post that skips the browser, naming the types on offer.
+                        -->
+                        <caption translate="true">Choose a type</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+
+        <field name="not_found_only" sortOrder="50" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Only When Not Found</label>
+                <dataType>boolean</dataType>
+                <notice translate="true">Off: the rule applies first, even where Magento has a page at that address. On: the rule applies only when Magento would show "page not found", so it can never hide a live page.</notice>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+
+        <field name="is_active" sortOrder="60" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Active</label>
+                <dataType>boolean</dataType>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+
+        <!--
+            Shown only for a rule whose stored "Active" or "Only When Not Found" is neither 0 nor 1, which a
+            toggle can't display: FormDataProvider::getMeta() makes it visible and adds the notice naming the
+            value. Hidden fields are not validated, so it blocks nothing otherwise; Save refuses the rule
+            without it only in that case.
+        -->
+        <field name="flags_confirmed" sortOrder="65" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                    <item name="description" xsi:type="string" translate="true">I have set Active and Only When Not Found as intended</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Confirm</label>
+                <dataType>boolean</dataType>
+                <visible>false</visible>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+
+        <field name="store_ids" sortOrder="70" formElement="multiselect">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="array">
+                        <item name="0" xsi:type="number">0</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Store</label>
+                <dataType>int</dataType>
+                <notice translate="true">The stores the rule applies to. "All Store Views" covers every one.</notice>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+            <formElements>
+                <multiselect>
+                    <settings>
+                        <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                    </settings>
+                </multiselect>
+            </formElements>
+        </field>
+
+        <field name="sort_order" sortOrder="75" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Priority</label>
+                <dataType>text</dataType>
+                <notice translate="true">Lower numbers win when two rules are equally specific.</notice>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-digits" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+
+        <field name="expires_at" sortOrder="80" formElement="date">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <!--
+                        No storeTimeZone: core's date field then uses the configured time zone,
+                        shows the stored UTC value converted to it, and posts UTC (ISO 8601), as
+                        core's price-rule dates do. Save stores it as UTC `Y-m-d H:i:s`.
+                    -->
+                    <item name="options" xsi:type="array">
+                        <item name="showsTime" xsi:type="boolean">true</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Expires</label>
+                <dataType>text</dataType>
+                <notice translate="true">When the rule is switched off, in the time zone set under Stores → Configuration → General → Locale Options. Leave empty for a rule that never expires. Expired rules are switched off within the hour. A rule whose date has passed cannot be saved with that date, except to switch it off: set a new date, or clear this field.</notice>
+            </settings>
+        </field>
+
+        <field name="comment" sortOrder="90" formElement="textarea">
+            <settings>
+                <label translate="true">Comment</label>
+                <dataType>text</dataType>
+                <notice translate="true">A note for other admins, for example why the rule exists. Never shown to visitors.</notice>
+            </settings>
+        </field>
+
+        <field name="hits" sortOrder="100" formElement="input">
+            <settings>
+                <label translate="true">Hits</label>
+                <dataType>text</dataType>
+                <disabled>true</disabled>
+                <notice translate="true">How often the rule has been served, in all stores. Read-only.</notice>
+            </settings>
+        </field>
+
+        <field name="last_hit_at" sortOrder="110" formElement="date">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="options" xsi:type="array">
+                        <item name="showsTime" xsi:type="boolean">true</item>
+                    </item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Last Hit</label>
+                <dataType>text</dataType>
+                <disabled>true</disabled>
+                <notice translate="true">When the rule was last served. Read-only.</notice>
+            </settings>
+        </field>
+    </fieldset>
+</form>

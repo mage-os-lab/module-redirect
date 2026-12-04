@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<!--
+    The REST API for redirect rules (PLAN-I §6.7); docs/rest-api.md describes every route.
+
+    Viewing, saving and deleting are separate ACL resources, so an integration can be given read
+    access only. Bulk writes go through core's /async/bulk/V1/... routes, which Magento_WebapiAsync
+    derives from these.
+-->
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <!--
+        By path, for a system that knows paths but not rule IDs. Exact routes, so they are matched
+        before /:redirectId would take "by-path" as an ID. A DELETE takes no body, so its three
+        parameters come from the query string: ?request_path=…&store_id=…&source=manual.
+    -->
+    <route url="/V1/mageos-redirect/redirects/by-path" method="PUT">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="saveByPath"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect_save"/>
+        </resources>
+    </route>
+    <route url="/V1/mageos-redirect/redirects/by-path" method="DELETE">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="deleteByPath"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect_delete"/>
+        </resources>
+    </route>
+
+    <route url="/V1/mageos-redirect/redirects" method="GET">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="getList"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect"/>
+        </resources>
+    </route>
+    <!--
+        :redirectId is named after the rule's redirect_id field, so on PUT Magento's ParamsOverrider
+        writes the ID from the URL into the body's rule (setRedirectId()).
+    -->
+    <route url="/V1/mageos-redirect/redirects/:redirectId" method="GET">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="getById"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect"/>
+        </resources>
+    </route>
+    <route url="/V1/mageos-redirect/redirects" method="POST">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="save"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect_save"/>
+        </resources>
+    </route>
+    <route url="/V1/mageos-redirect/redirects/:redirectId" method="PUT">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="save"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect_save"/>
+        </resources>
+    </route>
+    <route url="/V1/mageos-redirect/redirects/:redirectId" method="DELETE">
+        <service class="MageOS\Redirect\Api\RedirectRepositoryInterface" method="deleteById"/>
+        <resources>
+            <resource ref="MageOS_Redirect::redirect_delete"/>
+        </resources>
+    </route>
+</routes>

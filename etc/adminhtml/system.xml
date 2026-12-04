@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <!-- Under MageOS_Seo's "MageOS SEO" tab, after its SEO (10), Merchant Policies (20) and Aeo (30). -->
+        <section id="mageos_redirect" translate="label" type="text" sortOrder="50"
+                 showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Redirects</label>
+            <tab>mageos_seo</tab>
+            <resource>MageOS_Redirect::config</resource>
+
+            <group id="general" translate="label" type="text" sortOrder="10"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General</label>
+                <field id="enabled" translate="label comment" type="select"
+                       sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Redirects</label>
+                    <comment>No: no rule is checked and no redirect is served in this store. The rules stay as they are.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\YesNoSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\YesNoSwitch</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="case_sensitive" translate="label comment" type="select"
+                       sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Match Case</label>
+                    <comment>No: Old-Page matches a rule for old-page. Yes: letter case must be identical.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\YesNoSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\YesNoSwitch</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="keep_query" translate="label comment" type="select"
+                       sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Keep the Query String</label>
+                    <comment>Yes: the parameters of the requested URL (for example ?utm_source=news) are added to the address the visitor is sent to. A parameter the rule's target already has keeps the target's value.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\YesNoSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\YesNoSwitch</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="count_hits" translate="label comment" type="select"
+                       sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Count Hits</label>
+                    <comment>Yes: each time a rule is served, its hit count and last hit time are updated, which shows the rules nobody uses. This is one small database write per redirect; turn it off for a store with very heavy redirect traffic.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\YesNoSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\YesNoSwitch</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+            </group>
+
+            <group id="automatic" translate="label comment" type="text" sortOrder="20"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Automatic Redirects</label>
+                <comment>Redirects the module creates itself when a product is no longer available. Both switches are off until you turn them on.</comment>
+                <field id="disabled_products" translate="label comment" type="select"
+                       sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Redirect Disabled Products</label>
+                    <comment>Yes: the address of a product that is disabled in this store goes to one of its categories instead of showing "page not found". The product's own address works again as soon as it is enabled. Nothing is stored.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\YesNoSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\YesNoSwitch</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="removed_products" translate="label comment" type="select"
+                       sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Redirect Removed Products</label>
+                    <comment>Yes: when a product is deleted, made "Not Visible Individually" or removed from a website, its addresses are saved as redirect rules to one of its categories.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\YesNoSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\YesNoSwitch</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="redirect_type" translate="label" type="select"
+                       sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Redirect Type</label>
+                    <source_model>MageOS\Redirect\Model\Config\Source\AutomaticRedirectTypeSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\AutomaticRedirectType</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="fallback" translate="label comment" type="select"
+                       sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>If the Category Is Not Available</label>
+                    <comment>Where an automatic redirect goes when the category it points to is disabled or deleted. Google may treat many redirects to the home page as "soft 404" errors, because the page the visitor lands on has nothing to do with the page they asked for. A "410 Gone" or "404 Not Found" page is more honest for products that have no replacement.</comment>
+                    <source_model>MageOS\Redirect\Model\Config\Source\FallbackSelect</source_model>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\Fallback</backend_model>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="fallback_url" translate="label comment" type="text"
+                       sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Custom URL</label>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\FallbackUrl</backend_model>
+                    <comment>A path on this store (for example sale) or a full address. Left empty, visitors get the standard "404 Not Found" page.</comment>
+                    <depends>
+                        <field id="fallback">url</field>
+                    </depends>
+                </field>
+                <field id="lifetime_days" translate="label comment" type="text"
+                       sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Keep Automatic Redirects For (Days)</label>
+                    <comment>After this many days an automatic redirect is switched off. Leave empty to keep them forever. Google advises keeping redirects for at least a year (365 days).</comment>
+                    <validate>validate-digits</validate>
+                    <backend_model>MageOS\Redirect\Model\Config\Backend\LifetimeDays</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

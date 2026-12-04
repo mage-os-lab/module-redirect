@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:App/etc/routes.xsd">
+    <router id="standard">
+        <!--
+            Reached only internally: the not-found handler routes a matched 404 here, with the
+            match held in Model\Http\MatchHolder. Requested directly, the holder is empty and the
+            answer is a plain 404 — the controller never reads a target from the request.
+        -->
+        <route id="mageos_redirect" frontName="mageos-redirect">
+            <module name="MageOS_Redirect"/>
+        </route>
+    </router>
+</config>

@@ -1,0 +1,145 @@
+<?php
+/**
+ * Test a URL: what the storefront would do with an address, in words.
+ *
+ * Everything printed is escaped here: the address, rule paths, targets and comments are text an
+ * admin or an importer typed, and a request path may hold any character.
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use MageOS\Redirect\Block\Adminhtml\Redirect\TestUrl;
+
+/** @var TestUrl $block */
+/** @var Escaper $escaper */
+
+$report = $block->getReport();
+$error  = $block->getError();
+?>
+<form action="<?= $escaper->escapeUrl($block->getFormAction()) ?>" method="post" class="admin__fieldset-wrapper">
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="admin__fieldset">
+        <div class="admin__field _required">
+            <label class="admin__field-label" for="mageos-redirect-test-url">
+                <span><?= $escaper->escapeHtml(__('Address or path')) ?></span>
+            </label>
+            <div class="admin__field-control">
+                <input type="text" id="mageos-redirect-test-url" name="url" class="admin__control-text"
+                       value="<?= $escaper->escapeHtmlAttr($block->getSubmittedUrl()) ?>"
+                       placeholder="<?= $escaper->escapeHtmlAttr(
+                           __('/old-page.html or https://shop.example/old-page.html')
+                       ) ?>"
+                       required="required"/>
+                <div class="admin__field-note">
+                    <?= $escaper->escapeHtml(__(
+                        'Nothing is counted and nothing is changed: this only shows what a visitor would get.'
+                    )) ?>
+                </div>
+            </div>
+        </div>
+        <div class="admin__field _required">
+            <label class="admin__field-label" for="mageos-redirect-test-store">
+                <span><?= $escaper->escapeHtml(__('Store')) ?></span>
+            </label>
+            <div class="admin__field-control">
+                <select id="mageos-redirect-test-store" name="store_id" class="admin__control-select">
+                    <?php foreach ($block->getStoreOptions() as $option): ?>
+                        <option value="<?= (int) $option['value'] ?>"
+                            <?= $option['value'] === $block->getSelectedStoreId() ? ' selected="selected"' : '' ?>>
+                            <?= $escaper->escapeHtml($option['label']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+        <div class="admin__field">
+            <div class="admin__field-control">
+                <button type="submit" class="action-default primary">
+                    <span><?= $escaper->escapeHtml(__('Test')) ?></span>
+                </button>
+            </div>
+        </div>
+    </fieldset>
+</form>
+
+<?php if ($error !== null): ?>
+    <div class="message message-error error">
+        <div><?= $escaper->escapeHtml($error) ?></div>
+    </div>
+<?php endif; ?>
+
+<?php if ($report !== null): ?>
+    <div class="admin__fieldset-wrapper-content">
+        <ul>
+            <?php foreach ($report['lookup'] as $line): ?>
+                <li><?= $escaper->escapeHtml($line) ?></li>
+            <?php endforeach; ?>
+        </ul>
+
+        <div class="message <?= $report['matched'] ? 'message-success success' : 'message-notice notice' ?>">
+            <div><strong><?= $escaper->escapeHtml($report['conclusion']) ?></strong></div>
+        </div>
+
+        <?php foreach ($report['stages'] as $stage): ?>
+            <h3><?= $escaper->escapeHtml($stage['title']) ?></h3>
+            <p><?= $escaper->escapeHtml($stage['verdict']) ?></p>
+            <?php if ($stage['matched']): ?>
+                <table class="data-table admin__table-secondary">
+                    <tbody>
+                    <?php if ($stage['redirect_id'] !== null): ?>
+                        <tr>
+                            <th><?= $escaper->escapeHtml(__('Rule')) ?></th>
+                            <td>
+                                <a href="<?= $escaper->escapeUrl($block->getEditUrl($stage['redirect_id'])) ?>">
+                                    <?= $escaper->escapeHtml(__('#%1', $stage['redirect_id'])) ?>
+                                    <?= $stage['rule_path'] !== null
+                                        ? ' ' . $escaper->escapeHtml($stage['rule_path'])
+                                        : '' ?>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Status code')) ?></th>
+                        <td><?= (int) $stage['status_code'] ?></td>
+                    </tr>
+                    <?php if ($stage['location'] !== null): ?>
+                        <tr>
+                            <th><?= $escaper->escapeHtml(__('Location')) ?></th>
+                            <td><?= $escaper->escapeHtml($stage['location']) ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+            <?php foreach ($stage['notes'] as $note): ?>
+                <p><em><?= $escaper->escapeHtml($note) ?></em></p>
+            <?php endforeach; ?>
+            <?php if ($stage['considered'] !== []): ?>
+                <table class="data-table admin__table-secondary">
+                    <thead>
+                    <tr>
+                        <th><?= $escaper->escapeHtml(__('Rule')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('Request path')) ?></th>
+                        <th><?= $escaper->escapeHtml(__('What happened')) ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($stage['considered'] as $rule): ?>
+                        <tr>
+                            <td>
+                                <a href="<?= $escaper->escapeUrl($block->getEditUrl($rule['redirect_id'])) ?>">
+                                    <?= $escaper->escapeHtml(__('#%1', $rule['redirect_id'])) ?>
+                                </a>
+                            </td>
+                            <td><?= $escaper->escapeHtml($rule['request_path']) ?></td>
+                            <td><?= $escaper->escapeHtml($rule['description']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>

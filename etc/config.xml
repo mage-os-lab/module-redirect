@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mageos_redirect>
+            <general>
+                <enabled>1</enabled>
+                <case_sensitive>0</case_sensitive>
+                <keep_query>1</keep_query>
+                <count_hits>1</count_hits>
+            </general>
+            <automatic>
+                <!-- Both off: installing the module changes nothing until a merchant opts in (D3). -->
+                <disabled_products>0</disabled_products>
+                <removed_products>0</removed_products>
+                <redirect_type>301</redirect_type>
+                <fallback>home</fallback>
+                <fallback_url/>
+                <lifetime_days/>
+            </automatic>
+        </mageos_redirect>
+    </default>
+</config>

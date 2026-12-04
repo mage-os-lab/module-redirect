@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mageos_redirect" resource="default" engine="innodb" comment="Redirect rules">
+        <column xsi:type="int" name="redirect_id" unsigned="true" nullable="false" identity="true"
+                comment="Rule ID"/>
+        <column xsi:type="varchar" name="request_path" length="255" nullable="false"
+                comment="Request path, normalised; may hold * and one ?query"/>
+        <column xsi:type="boolean" name="is_wildcard" nullable="false" default="0"
+                comment="Whether request_path holds *; set on save"/>
+        <column xsi:type="varchar" name="literal_prefix" length="255" nullable="false" default=""
+                comment="Text before the first *, or the whole path; set on save"/>
+        <column xsi:type="varchar" name="target_type" length="16" nullable="false" default="url"
+                comment="url, product, category or cms_page"/>
+        <column xsi:type="varchar" name="target_path" length="1024" nullable="true"
+                comment="Target path or URL for target type url; may hold $1 to $n"/>
+        <column xsi:type="int" name="target_entity_id" unsigned="true" nullable="true"
+                comment="Product, category or CMS page ID for the entity target types"/>
+        <column xsi:type="smallint" name="redirect_type" unsigned="true" nullable="false" default="301"
+                comment="301, 302, 307, 308 or 410"/>
+        <column xsi:type="boolean" name="not_found_only" nullable="false" default="0"
+                comment="Applies only when Magento would answer 404"/>
+        <column xsi:type="boolean" name="is_active" nullable="false" default="1" comment="Is active"/>
+        <column xsi:type="datetime" name="expires_at" nullable="true"
+                comment="UTC time after which the expiry job deactivates the rule"/>
+        <column xsi:type="varchar" name="source" length="16" nullable="false" default="manual"
+                comment="manual or auto"/>
+        <column xsi:type="int" name="sort_order" unsigned="true" nullable="false" default="0"
+                comment="Priority: when two rules are equally specific the lower number wins"/>
+        <column xsi:type="text" name="comment" nullable="true" comment="Merchant note"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Updated at; set by the resource model on save"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="redirect_id"/>
+        </constraint>
+        <index referenceId="MAGEOS_REDIRECT_REQUEST_PATH" indexType="btree">
+            <column name="request_path"/>
+        </index>
+        <index referenceId="MAGEOS_REDIRECT_IS_WILDCARD_IS_ACTIVE_NOT_FOUND_ONLY" indexType="btree">
+            <column name="is_wildcard"/>
+            <column name="is_active"/>
+            <column name="not_found_only"/>
+        </index>
+        <index referenceId="MAGEOS_REDIRECT_IS_ACTIVE_EXPIRES_AT" indexType="btree">
+            <column name="is_active"/>
+            <column name="expires_at"/>
+        </index>
+        <index referenceId="MAGEOS_REDIRECT_UPDATED_AT" indexType="btree">
+            <column name="updated_at"/>
+        </index>
+    </table>
+
+    <table name="mageos_redirect_store" resource="default" engine="innodb"
+           comment="Store views a redirect rule applies to (0 = all)">
+        <column xsi:type="int" name="redirect_id" unsigned="true" nullable="false" comment="Rule ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store view ID"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="redirect_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_REDIRECT_STORE_REDIRECT_ID_MAGEOS_REDIRECT_REDIRECT_ID"
+                    table="mageos_redirect_store" column="redirect_id"
+                    referenceTable="mageos_redirect" referenceColumn="redirect_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_REDIRECT_STORE_STORE_ID_STORE_STORE_ID"
+                    table="mageos_redirect_store" column="store_id"
+                    referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="MAGEOS_REDIRECT_STORE_STORE_ID" indexType="btree">
+            <column name="store_id"/>
+        </index>
+    </table>
+
+    <table name="mageos_redirect_hit" resource="default" engine="innodb"
+           comment="How often each redirect rule was served, per store view">
+        <column xsi:type="int" name="redirect_id" unsigned="true" nullable="false" comment="Rule ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false"
+                comment="Store view that served the response"/>
+        <column xsi:type="int" name="hits" unsigned="true" nullable="false" default="0" comment="Hits"/>
+        <column xsi:type="datetime" name="last_hit_at" nullable="false" comment="Last hit, UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="redirect_id"/>
+            <column name="store_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_REDIRECT_HIT_REDIRECT_ID_MAGEOS_REDIRECT_REDIRECT_ID"
+                    table="mageos_redirect_hit" column="redirect_id"
+                    referenceTable="mageos_redirect" referenceColumn="redirect_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="MAGEOS_REDIRECT_HIT_STORE_ID_STORE_STORE_ID"
+                    table="mageos_redirect_hit" column="store_id"
+                    referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+</schema>

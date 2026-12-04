@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- A single rule save or delete becomes one mageos_redirect_rules_changed (Model\RulesChange). -->
+    <event name="mageos_redirect_save_commit_after">
+        <observer name="mageos_redirect_rules_changed" instance="MageOS\Redirect\Observer\Cache\DispatchRulesChanged"/>
+    </event>
+    <event name="mageos_redirect_delete_commit_after">
+        <observer name="mageos_redirect_rules_changed" instance="MageOS\Redirect\Observer\Cache\DispatchRulesChanged"/>
+    </event>
+
+    <!-- Everything that depends on the rules reacts to the one change event. -->
+    <event name="mageos_redirect_rules_changed">
+        <observer name="mageos_redirect_clean_caches" instance="MageOS\Redirect\Observer\Cache\CleanAfterRulesChanged"/>
+        <observer name="mageos_redirect_rebuild_seo_sitemaps" instance="MageOS\Redirect\Observer\Seo\RequestSitemapRebuild"/>
+    </event>
+
+    <!--
+        Automatic redirects (phase 3): a single save that hides a product or removes a website.
+        The rewrites are read before core deletes them (save_before) and the rules are created once
+        the save has committed (save_commit_after), so a failed save creates nothing.
+    -->
+    <event name="catalog_product_save_before">
+        <observer name="mageos_redirect_capture_product_urls" instance="MageOS\Redirect\Observer\Automatic\CaptureProductRewrites"/>
+    </event>
+    <event name="catalog_product_save_commit_after">
+        <observer name="mageos_redirect_create_product_rules" instance="MageOS\Redirect\Observer\Automatic\CreateProductRules"/>
+    </event>
+
+    <!-- Automatic redirects (phase 3): products deleted by an import. -->
+    <event name="catalog_product_import_bunch_delete_commit_before">
+        <observer name="mageos_redirect_capture_import_deletes" instance="MageOS\Redirect\Observer\Automatic\CaptureImportDeletes"/>
+    </event>
+    <event name="catalog_product_import_bunch_delete_after">
+        <observer name="mageos_redirect_create_import_rules" instance="MageOS\Redirect\Observer\Automatic\CreateImportRules"/>
+    </event>
+</config>

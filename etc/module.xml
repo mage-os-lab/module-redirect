@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="MageOS_Redirect">
+        <sequence>
+            <!--
+                MageOS_Seo owns the SEO menu and ACL parent the redirect manager sits under, the
+                sitemap generator this module filters, and the hreflang fetcher it plugs.
+            -->
+            <module name="MageOS_Seo"/>
+            <module name="Magento_Store"/>
+            <module name="Magento_Catalog"/>
+            <!-- Core's URL rewrites: the router runs ahead of theirs, and product rewrites are read. -->
+            <module name="Magento_UrlRewrite"/>
+            <module name="Magento_CatalogUrlRewrite"/>
+            <module name="Magento_Cms"/>
+            <module name="Magento_ImportExport"/>
+        </sequence>
+    </module>
+</config>

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!--
+    The "Redirect Rules" import entity (PLAN-I section 6.9). Entity code and label are shared with the
+    export (etc/export.xml). The behaviour model is ours, not core's Basic one, only to put a note
+    under each behaviour in the import form.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_ImportExport:etc/import.xsd">
+    <entity name="mageos_redirect"
+            label="Redirect Rules"
+            model="MageOS\Redirect\Model\Import\Redirect"
+            behaviorModel="MageOS\Redirect\Model\Import\Behavior"/>
+</config>

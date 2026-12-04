@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">mageos_redirect_listing.mageos_redirect_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="add" class="MageOS\Redirect\Block\Adminhtml\Redirect\AddButton"/>
+            <button name="test_url" class="MageOS\Redirect\Block\Adminhtml\Redirect\TestUrlButton"/>
+        </buttons>
+        <spinner>mageos_redirect_columns</spinner>
+        <deps>
+            <dep>mageos_redirect_listing.mageos_redirect_listing_data_source</dep>
+        </deps>
+    </settings>
+
+    <dataSource name="mageos_redirect_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <!--
+            The generic mui/index/render endpoint checks this resource, not the controller's.
+            The collection behind the data source is registered in the global etc/di.xml.
+        -->
+        <aclResource>MageOS_Redirect::redirect</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider"
+                      name="mageos_redirect_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>redirect_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction">
+            <!--
+                Core's mass actions have no ACL setting; GatedAction drops the action from the menu
+                when the admin lacks `aclResource` (the controllers refuse the request regardless).
+            -->
+            <action name="enable" class="MageOS\Redirect\Ui\Component\Listing\MassAction\GatedAction">
+                <argument name="data" xsi:type="array">
+                    <item name="aclResource" xsi:type="string">MageOS_Redirect::redirect_save</item>
+                </argument>
+                <settings>
+                    <url path="mageos_redirect/redirect/massStatus">
+                        <param name="status">1</param>
+                    </url>
+                    <type>enable</type>
+                    <label translate="true">Enable</label>
+                </settings>
+            </action>
+            <action name="disable" class="MageOS\Redirect\Ui\Component\Listing\MassAction\GatedAction">
+                <argument name="data" xsi:type="array">
+                    <item name="aclResource" xsi:type="string">MageOS_Redirect::redirect_save</item>
+                </argument>
+                <settings>
+                    <url path="mageos_redirect/redirect/massStatus">
+                        <param name="status">0</param>
+                    </url>
+                    <type>disable</type>
+                    <label translate="true">Disable</label>
+                </settings>
+            </action>
+            <action name="delete" class="MageOS\Redirect\Ui\Component\Listing\MassAction\GatedAction">
+                <argument name="data" xsi:type="array">
+                    <item name="aclResource" xsi:type="string">MageOS_Redirect::redirect_delete</item>
+                </argument>
+                <settings>
+                    <confirm>
+                        <message translate="true">Are you sure you want to delete the selected redirects?</message>
+                        <title translate="true">Delete redirects</title>
+                    </confirm>
+                    <url path="mageos_redirect/redirect/massDelete"/>
+                    <type>delete</type>
+                    <label translate="true">Delete</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+
+    <columns name="mageos_redirect_columns">
+        <selectionsColumn name="ids">
+            <settings>
+                <indexField>redirect_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="redirect_id">
+            <settings>
+                <filter>textRange</filter>
+                <sorting>desc</sorting>
+                <label translate="true">ID</label>
+            </settings>
+        </column>
+        <column name="request_path">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Request Path</label>
+            </settings>
+        </column>
+        <!-- The cell shows the target's kind and path or ID; the filter searches the stored path. -->
+        <column name="target_path" class="MageOS\Redirect\Ui\Component\Listing\Column\Target">
+            <settings>
+                <filter>text</filter>
+                <sortable>false</sortable>
+                <label translate="true">Target</label>
+            </settings>
+        </column>
+        <column name="redirect_type" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="MageOS\Redirect\Model\Config\Source\RedirectType"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Type</label>
+            </settings>
+        </column>
+        <!-- The lower number wins when two rules are equally specific. -->
+        <column name="sort_order">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Priority</label>
+            </settings>
+        </column>
+        <column name="not_found_only" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="MageOS\Redirect\Model\Config\Source\Stage"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Stage</label>
+            </settings>
+        </column>
+        <column name="is_active" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Active</label>
+            </settings>
+        </column>
+        <!-- Rules that are off because their expiry has passed: the Expired filter. -->
+        <column name="expired" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Expired</label>
+            </settings>
+        </column>
+        <column name="store_id" class="MageOS\Redirect\Ui\Component\Listing\Column\StoreViews">
+            <settings>
+                <options class="Magento\Cms\Ui\Component\Listing\Column\Cms\Options"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <sortable>false</sortable>
+                <label translate="true">Store</label>
+            </settings>
+        </column>
+        <column name="source" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <options class="MageOS\Redirect\Model\Config\Source\Source"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Source</label>
+            </settings>
+        </column>
+        <!-- Stored in UTC; core's date column converts to the admin's time zone and locale format. -->
+        <column name="expires_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Expires</label>
+            </settings>
+        </column>
+        <column name="hits">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Hits</label>
+            </settings>
+        </column>
+        <column name="last_hit_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Last Hit</label>
+            </settings>
+        </column>
+        <column name="updated_at" class="Magento\Ui\Component\Listing\Columns\Date"
+                component="Magento_Ui/js/grid/columns/date">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Updated</label>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="MageOS\Redirect\Ui\Component\Listing\Column\RedirectActions">
+            <settings>
+                <indexField>redirect_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>
