@@ -112,8 +112,9 @@ curl -X PUT "$BASE/by-path" \
 ```
 
 Sending it twice leaves one rule. Every route, the fields, the ACL and bulk (`/async/bulk/...`) are in
-[docs/rest-api.md](docs/rest-api.md). The bulk routes are core's asynchronous API and are not yet
-covered by the module's tests; that page says what has and hasn't been run.
+[docs/rest-api.md](docs/rest-api.md). The bulk routes are core's asynchronous API. The bulk `POST`
+has been run on a test store (100 rules in one request, all saved); the others haven't, and the
+module's automated tests don't call the asynchronous API. That page says which is which.
 
 ## Bringing existing rules in
 

@@ -372,16 +372,17 @@ curl -X POST "https://shop.example.com/rest/async/bulk/V1/mageos-redirect/redire
 
 | Single route | Bulk route | Each array item |
 |---|---|---|
-| `POST /` | `POST /rest/async/bulk/V1/mageos-redirect/redirects` | `{"redirect": {…}}` |
+| `POST /` | `POST /rest/async/bulk/V1/mageos-redirect/redirects` (run on a test store) | `{"redirect": {…}}` |
 | `PUT /:redirectId` | `PUT …/redirects/byRedirectId` (not exercised) | `{"redirect": {"redirect_id": 12, …}}` |
 | `DELETE /:redirectId` | `DELETE …/redirects/byRedirectId` (not exercised) | `{"redirect_id": 12}` |
 | `PUT /by-path` | `PUT …/redirects/by-path` | `{"redirect": {…}}` |
 | `DELETE /by-path` | `DELETE …/redirects/by-path` | `{"request_path": "…", "store_id": 2, "source": "manual"}` |
 
-The two routes marked *not exercised* — the bulk `PUT` and the bulk `DELETE` by ID — have not been
-run against a store: their paths come from core's naming of a route with a path parameter, so check
-them on yours before relying on them. The other bulk routes are core's generated ones too, and the
-module's own tests don't call the asynchronous API either.
+Only the bulk `POST` has been run against a store: one request of 100 rules answered `202`, and the
+consumer saved all 100. The two routes marked *not exercised* — the bulk `PUT` and the bulk `DELETE`
+by ID — take their paths from core's naming of a route with a path parameter, so check them on
+yours before relying on them. The by-path bulk routes are core's generated ones too and haven't
+been run either, and the module's automated tests don't call the asynchronous API.
 
 The bulk route uses the same ACL resource as the single one. Each item is validated and saved on its
 own, exactly as the single route would; an item that is refused is marked failed with its message,
