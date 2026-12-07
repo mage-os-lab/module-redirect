@@ -23,7 +23,9 @@ use MageOS\Redirect\Model\MatchResult;
  * Which URLs (C1, "own URL only"): a product's own rewrite is always found. A category-path URL is
  * found only where the store keeps category-path rewrites (`catalog/seo/generate_category_product_rewrites`);
  * with core's default, core resolves it only for products in the category index, which a disabled
- * product is not in, so it stays a plain 404 (a not-found-only rule can still cover it).
+ * product is not in, so it stays a plain 404 (a not-found-only rule can still cover it). Magento
+ * 2.4.7 is the exception: its URL generation for All Store Views ignores that setting, so products
+ * saved there have stored category-path rewrites, and those URLs are found too.
  *
  * Nothing is counted: no rule answers, so there is no hit to record. When the automatic status code
  * is 410 the answer is "410 Gone" with no location, and with an invalid configured code the

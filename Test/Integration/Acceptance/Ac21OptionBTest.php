@@ -11,7 +11,8 @@ use MageOS\Redirect\Test\Integration\Fixture\AutomaticStorefrontTestCase;
  * PLAN-I §7 AC-21, option B (§6.8): with `automatic/disabled_products` on, a disabled product's own URL
  * 301s to a category URL of that store (its deepest active category); with
  * `generate_category_product_rewrites` = 1 its category-path URL 301s to that category; with the
- * default (0) the category-path URL is a plain 404; switched off it is a 404, as before;
+ * default (0) the category-path URL is a plain 404 where core stored none (not on 2.4.7: see that
+ * test); switched off it is a 404, as before;
  * re-enabled it serves the product page; a manual not-found-only rule on the URL wins.
  * AC-21 also falsifies F11 (the product is found by its path through UrlFinderInterface).
  *
@@ -70,6 +71,10 @@ class Ac21OptionBTest extends AutomaticStorefrontTestCase
      * With the default (category-path rewrites off) the category path was never stored, so it is
      * not found even though the product's own URL redirects (the control is the first test).
      *
+     * Skipped where core stored the path anyway. Magento 2.4.7's URL generation for All Store Views,
+     * which a new product's save also goes through, ignores the setting (2.4.9 checks it). There the
+     * category path is stored and redirects, which the test above covers.
+     *
      * @return void
      */
     public function testWithTheDefaultTheCategoryPathUrlIsAPlain404(): void
@@ -85,10 +90,13 @@ class Ac21OptionBTest extends AutomaticStorefrontTestCase
         $suffix      = (string) $this->_objectManager->get(\Magento\Framework\App\Config\ScopeConfigInterface::class)
             ->getValue('catalog/seo/product_url_suffix');
         $categoryKey = preg_replace('#\.[a-z]+$#', '', $categoryUrl);
-        $this->assertNull(
-            $this->categoryPathOf((int) $product->getId(), (int) $categoryA->getId()),
-            'Core stored no category-path rewrite.'
-        );
+        if ($this->categoryPathOf((int) $product->getId(), (int) $categoryA->getId()) !== null) {
+            $this->markTestSkipped(
+                'Core stored a category-path rewrite with generate_category_product_rewrites off, as Magento '
+                . '2.4.7 does for All Store Views, so there is no unstored category path to request. The '
+                . 'stored case is testWithCategoryPathRewritesTheCategoryPathUrlRedirectsToThatCategory.'
+            );
+        }
 
         $response = $this->send($categoryKey . '/' . $product->getUrlKey() . $suffix);
 
