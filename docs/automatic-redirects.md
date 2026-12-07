@@ -59,7 +59,9 @@ addresses (`women/shirt.html`) are handled only if the store keeps category-path
 "category/product" URL Rewrites**, setting `catalog/seo/generate_category_product_rewrites`).
 With Magento's default (off), Magento itself finds a category-path address only for products that
 are in the category listing, which a disabled product is not, so those addresses stay an ordinary
-"page not found". If you need them covered, add a not-found-only rule with a wildcard, or turn on
+"page not found". Magento 2.4.7 is the exception: it keeps category-path rewrites for products saved
+at All Store Views even with that setting off, so there those addresses are handled too. If you need
+them covered, add a not-found-only rule with a wildcard, or turn on
 category-path rewrites.
 
 Order of precedence: a not-found-only rule you wrote wins over this. A new product that takes over

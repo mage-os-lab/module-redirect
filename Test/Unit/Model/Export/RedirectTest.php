@@ -135,7 +135,7 @@ class RedirectTest extends TestCase
             'sort_order'     => 10,
         ])], [], $header);
 
-        $this->assertSame('the csv', $csv);
+        $this->assertSame("the csv\n", $csv);
         $this->assertSame(
             [
                 'request_path', 'target', 'redirect_type', 'store_view_code', 'not_found_only', 'is_active',
@@ -409,6 +409,11 @@ class RedirectTest extends TestCase
      * form's filters are its data, and it hands that data to the entity adapter itself
      * (Export::_getEntityAdapter() calls setParameters(getData())).
      *
+     * The export file helper is passed only where core's constructor takes one, from 2.4.9: there,
+     * without it, core asks the ObjectManager, which a unit test does not have; before 2.4.9 the
+     * class does not exist. Core only calls it for a queued export (a `file_name` in the data),
+     * which no test here sets.
+     *
      * @param Redirect $entity
      * @param mixed[] $filters
      * @return Export
@@ -425,7 +430,7 @@ class RedirectTest extends TestCase
         $localeEmulator = $this->createStub(LocaleEmulatorInterface::class);
         $localeEmulator->method('emulate')->willReturnCallback(static fn (callable $callback) => $callback());
 
-        return new Export(
+        $arguments = [
             $this->createStub(LoggerInterface::class),
             $this->createStub(Filesystem::class),
             $exportConfig,
@@ -437,8 +442,28 @@ class RedirectTest extends TestCase
                 Export::FILTER_ELEMENT_GROUP => $filters,
             ],
             $localeEmulator,
-            $this->createStub(FileInfo::class)
-        );
+        ];
+        if ($this->exportTakesFileInfo()) {
+            $arguments[] = $this->createStub(FileInfo::class);
+        }
+
+        return new Export(...$arguments);
+    }
+
+    /**
+     * Whether core's Export constructor takes the export file helper, which arrived in 2.4.9.
+     *
+     * @return bool
+     */
+    private function exportTakesFileInfo(): bool
+    {
+        foreach ((new \ReflectionMethod(Export::class, '__construct'))->getParameters() as $parameter) {
+            if (ltrim((string) $parameter->getType(), '?') === FileInfo::class) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -508,7 +533,9 @@ class RedirectTest extends TestCase
                 return $writer;
             }
         );
-        $writer->method('getContents')->willReturn('the csv');
+        // Core's CSV writer ends every line with a newline, and before 2.4.9 core's Export counts
+        // newlines to decide whether anything was exported.
+        $writer->method('getContents')->willReturn("the csv\n");
 
         $exportFactory = $this->createStub(ExportFactory::class);
         $exportFactory->method('create')->willReturn($this->createStub(DataCollection::class));

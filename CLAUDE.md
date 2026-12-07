@@ -150,8 +150,8 @@ run with the module's own tool versions in a throwaway copy of the module with `
 does; the recipe is in the build plan, §10.1. Integration runs share one sandbox: stagger rig starts,
 and delete the sandbox after any plugin-list change.
 
-**What only CI proves:** PHP 8.5, the Magento legs other than the rig's Mage-OS 3.5 (and
-2.4.7-p10, which CI currently leaves out), and `setup:di:compile`. The rig also cannot prove Varnish
+**What only CI proves:** PHP 8.5, the Magento legs other than the rig's Mage-OS 3.5 (the oldest,
+2.4.7-p10, included), and `setup:di:compile`. The rig also cannot prove Varnish
 purging (core's `clean_cache_by_tags` observer, read but not exercised), a real FrankenPHP worker
 (AC-20 proves the reset contract), cron scheduling (the expiry class is invoked directly), the browser
 rendering of the admin form's captions and notices, or other MageOS_Seo releases within `^2.0`.
@@ -166,6 +166,11 @@ rendering of the admin form's captions and notices, or other MageOS_Seo releases
   properties are nullable; `createStub()` unless a test sets expectations; `@magentoAppArea frontend`
   for storefront code; a test doubling a generated class is in the `magento-generated` group (and the
   Infection exclude). No tests for core behaviour or the hand-written i18n CSVs.
+- Integration tests build catalogue data with `Test/Integration/Fixture/BuildsCatalog`'s `category()` and
+  `product()`. Before building, they give core's category/product rewrite link plugin the URL finder
+  the admin's saves use: on 2.4.7, saving a product with categories in a storefront-area test fails in
+  core otherwise. `rebuildCategoryProductStoragePlugin()`'s PHPDoc says why. Don't switch a test's
+  area mid-test to get admin behaviour: the object manager merges preferences, so admin ones stay.
 - US spelling in admin text, British in code, comments and docs. Admin wording: "Store", not "Store
   View"; labels, not codes.
 - Infection thresholds (70 / 85) are never lowered to pass, and tool configs are never tuned to

@@ -256,12 +256,15 @@ class Ac35HreflangHeadTest extends StorefrontTestCase
     /**
      * The head's alternates, hreflang => href.
      *
+     * Any whitespace between the attributes: core 2.4.7 renders a page asset's tag as
+     * `<link  rel="alternate" …` (two spaces); 2.4.9 collapses them to one.
+     *
      * @param string $body
      * @return array<string,string>
      */
     private function alternates(string $body): array
     {
-        preg_match_all('#<link rel="alternate" hreflang="([^"]+)"\s+href="([^"]+)"\s*/>#', $body, $links);
+        preg_match_all('#<link\s+rel="alternate"\s+hreflang="([^"]+)"\s+href="([^"]+)"\s*/>#', $body, $links);
 
         return array_combine($links[1], array_map('html_entity_decode', $links[2]));
     }
