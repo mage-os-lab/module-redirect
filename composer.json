@@ -17,7 +17,8 @@
         "magento/module-import-export": "*",
         "magento/module-store": "*",
         "magento/module-ui": "*",
-        "magento/module-url-rewrite": "*"
+        "magento/module-url-rewrite": "*",
+        "spomky-labs/aes-key-wrap": "^7.0"
     },
     "suggest": {
         "magento/module-webapi-async": "Creates many rules in one request through /async/bulk/V1/mageos-redirect/redirects. Everything else in this module works without it."
