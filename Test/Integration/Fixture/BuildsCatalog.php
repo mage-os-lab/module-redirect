@@ -10,14 +10,19 @@ use Magento\Catalog\Api\Data\CategoryInterfaceFactory;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Attribute\Source\Status;
 use Magento\Catalog\Model\Product\Visibility;
+use Magento\CatalogUrlRewrite\Model\Category\Plugin\Storage as CategoryProductStoragePlugin;
 use Magento\Framework\App\Config\MutableScopeConfigInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Interception\PluginListInterface;
 use Magento\Framework\Registry;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use Magento\TestFramework\Helper\Bootstrap;
+use Magento\TestFramework\Interception\PluginList as TestPluginList;
+use Magento\TestFramework\ObjectManager as TestObjectManager;
+use Magento\UrlRewrite\Model\Storage\DbStorage;
 use Magento\UrlRewrite\Model\UrlFinderInterface;
 use Magento\UrlRewrite\Service\V1\Data\UrlRewrite;
 use MageOS\Redirect\Api\Data\RedirectInterface;
@@ -33,6 +38,11 @@ use MageOS\Redirect\Api\Data\RedirectInterface;
  * URL keys, SKUs and category names all start with the test's own key (`ac22-6578c0a1b2c3d`, the
  * prefix without its slash), so a rule the module creates for any of their URLs is found, and
  * deleted, by that one prefix, and a run that died cannot collide with the next.
+ *
+ * Before it builds anything, it gives core's category/product rewrite link plugin the URL finder the
+ * admin's saves use (rebuildCategoryProductStoragePlugin()): on Magento 2.4.7 a storefront-area save
+ * of a product with categories otherwise fails in core. The rebuilt plugin serves the rest of the
+ * test, a test's own product edits and mass actions included.
  *
  * Needs the using class to have `$prefix` (as StorefrontTestCase and MatcherTestCase do),
  * ManagesRules, and PHPUnit's assertions.
@@ -163,6 +173,7 @@ trait BuildsCatalog
         ?int $position = null,
         ?int $storeId = null
     ): CategoryInterface {
+        $this->rebuildCategoryProductStoragePlugin();
         $objectManager = Bootstrap::getObjectManager();
         /** @var CategoryInterface $category */
         $category = $objectManager->get(CategoryInterfaceFactory::class)->create();
@@ -181,6 +192,52 @@ trait BuildsCatalog
         $this->categoryIds[] = (int) $saved->getId();
 
         return $saved;
+    }
+
+    /**
+     * Give core's category/product rewrite link plugin the URL finder the admin's saves use.
+     *
+     * Why: on Magento 2.4.7, saving a product that has categories in the storefront area fails in
+     * core while `catalog/seo/generate_category_product_rewrites` is 0, the default.
+     * 1. Core 2.4.7 writes the product's category-path rewrites whatever that setting says (its
+     *    global-scope generation ignores it; 2.4.9 checks it).
+     * 2. `CatalogUrlRewrite\Model\Category\Plugin\Storage` reads them back through
+     *    `UrlFinderInterface`. In the frontend area that is `CompositeUrlFinder`, which at setting 0
+     *    includes `CatalogUrlRewrite\Model\Storage\DynamicStorage`. That class's join overwrites
+     *    `url_rewrite_id` with NULL.
+     * 3. The plugin's insert into `catalog_url_rewrite_product_category` then fails: "cannot be null",
+     *    or the foreign key when several rows are inserted.
+     *
+     * Admin, REST and queue saves never hit it: their finder is the global preference,
+     * `UrlRewrite\Model\Storage\DbStorage`. So the plugin is built here with that finder, registered
+     * as the shared instance, and the interception plugin list reset so it stops handing out the one
+     * it cached (a store-view fixture's save builds that one before the test runs). The test framework
+     * resets the list the same way when it restores its object manager. Nothing else changes: the
+     * storefront's own finder, the area and its preferences stay as they are.
+     *
+     * Remove this once 2.4.7 leaves the supported range.
+     *
+     * @return void
+     */
+    private function rebuildCategoryProductStoragePlugin(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $pluginList    = $objectManager->get(PluginListInterface::class);
+        if (!$objectManager instanceof TestObjectManager || !$pluginList instanceof TestPluginList) {
+            throw new \LogicException(\sprintf(
+                'Expected the integration framework\'s object manager and plugin list, got %s and %s.',
+                $objectManager::class,
+                $pluginList::class
+            ));
+        }
+        $objectManager->addSharedInstance(
+            $objectManager->create(
+                CategoryProductStoragePlugin::class,
+                ['urlFinder' => $objectManager->get(DbStorage::class)]
+            ),
+            CategoryProductStoragePlugin::class
+        );
+        $pluginList->reset();
     }
 
     /**
@@ -246,6 +303,7 @@ trait BuildsCatalog
             'url_key'      => $this->keyBase() . '-' . $name,
         ];
 
+        $this->rebuildCategoryProductStoragePlugin();
         /** @var Product $product */
         $product = Bootstrap::getObjectManager()->create(Product::class);
         $product->setTypeId('simple')
