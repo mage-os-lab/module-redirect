@@ -7,7 +7,7 @@ expiry and hit counts, an admin grid, a REST API and CSV import/export. It works
 hreflang output.
 
 GraphQL's `route` query (headless storefronts) is answered by a separate module,
-`mage-os/module-redirect-graph-ql`.
+`mage-os/module-redirect-graphql`.
 
 ## What it does
 

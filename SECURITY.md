@@ -48,7 +48,7 @@ Out of scope:
   `docs/matching.md`); and an export file read by a role that holds core's Export permission, which
   exposes every rule, comments included (`docs/import-export.md`).
 
-The GraphQL module (`mage-os/module-redirect-graph-ql`) has its own policy; redirect-target validation is
+The GraphQL module (`mage-os/module-redirect-graphql`) has its own policy; redirect-target validation is
 this module's, so report it here.
 
 ## Hardening
