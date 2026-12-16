@@ -18,7 +18,7 @@ minor release.
 
 `MageOS\Redirect\Api\RedirectMatcherInterface` is the one matching service. The storefront router, the
 not-found handler, `redirect:test`, the admin's Test a URL page and the GraphQL module
-(`mage-os/module-redirect-graph-ql`) all call it, so your code answers a URL exactly as they do. The
+(`mage-os/module-redirect-graphql`) all call it, so your code answers a URL exactly as they do. The
 rules it applies (stages, wildcards, precedence, priority, targets, the open-redirect guard) are in
 [matching.md](matching.md).
 

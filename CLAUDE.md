@@ -16,7 +16,7 @@ A redirect manager for Magento 2 / Mage-OS (`mage-os/module-redirect`, `MageOS_R
 - an admin grid under MageOS_Seo's menu, a REST API, CSV import/export, `redirect:test`;
 - keeps redirected URLs out of MageOS_Seo's sitemap and hreflang output.
 
-GraphQL's `route` query is answered by a separate module, `mage-os/module-redirect-graph-ql`.
+GraphQL's `route` query is answered by a separate module, `mage-os/module-redirect-graphql`.
 
 It is **not** a 404 log, and it does not change canonical tags (`docs/seo-integration.md` says why
 none is needed). Source-specific importers (another redirect tool's format) are deliberately not built:
